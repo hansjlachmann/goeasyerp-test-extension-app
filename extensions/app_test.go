@@ -1,16 +1,10 @@
 package testextensionapp
 
 import (
-	"database/sql"
-	"sync"
 	"testing"
 
-	_ "github.com/mattn/go-sqlite3"
-
-	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/apptest"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
-	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -18,52 +12,65 @@ import (
 // appID is the app's id (application.yaml)
 const appID = "c7c1e38d-51b4-453d-97ad-32fd54456d4b"
 
-// installOnce: an app can be installed once per process
-var installOnce sync.Once
-
-// newSource creates a company's tables in an in-memory database and installs the app
-func newSource(t *testing.T) ftables.Source {
+// newCompany is a company of the test's own with the app installed and the category RETAIL
+func newCompany(t *testing.T) *apptest.Company {
 	t.Helper()
-	db, err := sql.Open("sqlite3", ":memory:")
+	c := apptest.New(t, apptest.App(appID, Register))
+	cat := gtables.NewTEACustomerCategory(c)
+	cat.Code = "RETAIL"
+	cat.Description = "Retail customers"
+	err := cat.InsertOrError(true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	db.SetMaxOpenConns(1)
-	t.Cleanup(func() { _ = db.Close() })
-	err = tables.CreateCompanyTables(db, "test", database.DBTypeSQLite)
-	if err != nil {
-		t.Fatal(err)
-	}
-	src := ftables.DBSource(db, "test", database.DBTypeSQLite)
-	installOnce.Do(func() { extensions.Install(appID, Register) })
-	t.Cleanup(func() { extensions.SetDisabled() })
-	return src
+	return c
 }
 
-func insertCategory(t *testing.T, src ftables.Source, code string, description string) {
+// insertRetailCustomer inserts the customer C1 in the category RETAIL
+func insertRetailCustomer(t *testing.T, c *apptest.Company) *gtables.Customer {
 	t.Helper()
-	cat := gtables.NewTEACustomerCategory(src)
-	cat.Code = types.Code(code)
-	cat.Description = types.Text(description)
-	if !cat.Insert(true) {
-		t.Fatalf("insert category %s: %v", code, cat.TriggerError())
+	cust := gtables.NewCustomer(c)
+	cust.No = "C1"
+	err := cust.InsertOrError(false)
+	if err != nil {
+		t.Fatal(err)
 	}
+	err = cust.Validate("tea_customer_category_code", types.Code("RETAIL"))
+	if err != nil {
+		t.Fatalf("an existing category was refused: %v", err)
+	}
+	err = cust.ModifyOrError(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cust
+}
+
+// storedCategory is the category code saved on the customer C1
+func storedCategory(t *testing.T, c *apptest.Company) types.Code {
+	t.Helper()
+	cust := gtables.NewCustomer(c)
+	err := cust.GetOrError(types.Code("C1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cust.Tea_customer_category_code
 }
 
 // A category is stored with its code and description, and its code is the primary key
 func TestCategoryTable(t *testing.T) {
-	src := newSource(t)
-	insertCategory(t, src, "RETAIL", "Retail customers")
+	c := newCompany(t)
 
-	cat := gtables.NewTEACustomerCategory(src)
-	if !cat.Get("RETAIL") {
-		t.Fatal("the category was not saved")
+	cat := gtables.NewTEACustomerCategory(c)
+	err := cat.GetOrError(types.Code("RETAIL"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if string(cat.Description) != "Retail customers" {
+	if cat.Description != "Retail customers" {
 		t.Errorf("description %q", cat.Description)
 	}
 
-	dup := gtables.NewTEACustomerCategory(src)
+	dup := gtables.NewTEACustomerCategory(c)
 	dup.Code = "RETAIL"
 	if dup.Insert(true) {
 		t.Error("a second category with the same code was accepted")
@@ -72,65 +79,33 @@ func TestCategoryTable(t *testing.T) {
 
 // The Customer's category code is saved with the customer, and must be a category that exists
 func TestCustomerCategoryField(t *testing.T) {
-	src := newSource(t)
-	insertCategory(t, src, "RETAIL", "Retail customers")
-
-	cust := gtables.NewCustomer(src)
-	cust.No = "C1"
-	if !cust.Insert(false) {
-		t.Fatal("insert customer")
+	c := newCompany(t)
+	cust := insertRetailCustomer(t, c)
+	if code := storedCategory(t, c); code != "RETAIL" {
+		t.Errorf("category code %q, want RETAIL", code)
 	}
-
-	err := cust.Validate("tea_customer_category_code", "RETAIL")
-	if err != nil {
-		t.Fatalf("an existing category was refused: %v", err)
-	}
-	if !cust.Modify(true) {
-		t.Fatalf("modify: %v", cust.TriggerError())
-	}
-	again := gtables.NewCustomer(src)
-	if !again.Get("C1") {
-		t.Fatal("get customer")
-	}
-	if string(again.Tea_customer_category_code) != "RETAIL" {
-		t.Errorf("category code %q, want RETAIL", again.Tea_customer_category_code)
-	}
-
-	err = cust.Validate("tea_customer_category_code", "MISSING")
-	if err == nil {
+	if cust.Validate("tea_customer_category_code", types.Code("MISSING")) == nil {
 		t.Error("a category that does not exist was accepted")
 	}
 }
 
-// Disabled (Installed Apps), the app's data stays and the customer can still be saved.
-// (The category relation check still runs while the app is disabled: see NOTES.md.)
+// Disabled (Installed Apps), the app's data stays, the customer can still be saved and the
+// app's field is no longer checked against the categories
 func TestDisabledAppKeepsData(t *testing.T) {
-	src := newSource(t)
-	insertCategory(t, src, "RETAIL", "Retail customers")
-
-	cust := gtables.NewCustomer(src)
-	cust.No = "C1"
-	if !cust.Insert(false) {
-		t.Fatal("insert customer")
-	}
-	err := cust.Validate("tea_customer_category_code", "RETAIL")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !cust.Modify(true) {
-		t.Fatalf("modify: %v", cust.TriggerError())
-	}
+	c := newCompany(t)
+	cust := insertRetailCustomer(t, c)
 
 	extensions.SetDisabled(appID)
 	cust.Name = "Changed while disabled"
-	if !cust.Modify(true) {
-		t.Fatalf("modify with the app disabled: %v", cust.TriggerError())
+	err := cust.ModifyOrError(true)
+	if err != nil {
+		t.Fatalf("modify with the app disabled: %v", err)
 	}
-	again := gtables.NewCustomer(src)
-	if !again.Get("C1") {
-		t.Fatal("get customer")
+	if code := storedCategory(t, c); code != "RETAIL" {
+		t.Errorf("the app's data is gone: %q", code)
 	}
-	if string(again.Tea_customer_category_code) != "RETAIL" {
-		t.Errorf("the app's data is gone: %q", again.Tea_customer_category_code)
+	err = cust.Validate("tea_customer_category_code", types.Code("MISSING"))
+	if err != nil {
+		t.Errorf("the disabled app's relation check ran: %v", err)
 	}
 }

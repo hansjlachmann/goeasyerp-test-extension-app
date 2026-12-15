@@ -1,11 +1,11 @@
 # Test Extension App
 
-An extension app for [GoEasyERP](https://github.com/hansjlachmann/goeasyerp). It is meant as an
-example other app authors can copy; the guide to extension apps is `EXTENSIONS.md` in the base
-repository.
+An extension app for [GoEasyERP](https://github.com/hansjlachmann/goeasyerp). It is an
+example of a released app; start a new one from the
+[app template](https://github.com/hansjlachmann/goeasyerp-app-template). The guide to extension
+apps is `EXTENSIONS.md` in the base repository.
 
-**Needs:** GoEasyERP base application **0.1.161** or later (the release with Install App,
-Disable App and Enable App).
+**Needs:** GoEasyERP base application **0.1.229** or later (the release it is tested against).
 
 ## What it adds
 
@@ -29,7 +29,7 @@ and `menus/` (additions to the base's), `translations/`, and the Go module (`go.
 
 1. In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER only), with
    - repository: `https://github.com/hansjlachmann/goeasyerp-test-extension-app`
-   - version: `v1.0.0`
+   - version: `v1.0.1`
    - folder: `extensions`
 
    The app shows as **Pending Install**.
@@ -54,9 +54,9 @@ On **Installed Apps** (SUPER only):
 
 ## Developing
 
-CI (`.github/workflows/ci.yml`) checks out the base release in `BASE_VERSION`, merges the app
-into it, builds, runs the base's page, caption and installed-app checks, the app's tests, `go vet`
-and `gofmt`. To do the same locally, follow `scripts/check-extension-fixture.sh` in the base
+CI (`.github/workflows/ci.yml`) checks out the base release in `BASE_VERSION`, runs the app audit
+and the check that every text is there in every language, merges the app into the base, builds,
+runs the base's page, caption and installed-app checks, the app's tests, `go vet` and `gofmt`. To do the same locally, follow `scripts/check-extension-fixture.sh` in the base
 repository with this app's `extensions/` folder.
 
 Releases are tags `vX.Y.Z` matching `version` in `extensions/application.yaml`; see

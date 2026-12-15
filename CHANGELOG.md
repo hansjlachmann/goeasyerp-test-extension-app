@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1
+
+Needs GoEasyERP base application 0.1.229 or later, the release it is tested against. What the app
+adds is unchanged.
+
+### Tests and CI
+
+- The tests use the base's test helper (`backend/apptest`): no C compiler needed. The disabled
+  app's test also checks that the category relation is no longer checked.
+- CI follows the app template: the app audit, every text in every language, and a release tag must
+  match the version.
+
 ## 1.0.0
 
 First release. Needs GoEasyERP base application 0.1.161 or later.

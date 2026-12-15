@@ -3,7 +3,7 @@ application:
   name: Test Extension App
   publisher: hansjlachmann
   contact: https://github.com/hansjlachmann/goeasyerp-test-extension-app
-  version: 1.0.0
+  version: 1.0.1
   prefix: tea
   number_series:
     objects: [{from: 50100, to: 50199}]
@@ -11,4 +11,4 @@ application:
   dependencies:
     - id: 760e20ec-7a66-4e3f-b6e5-83c94db5a4bd
       name: GoEasyERP Base Application
-      min_version: 0.1.161
+      min_version: 0.1.229
