@@ -5,7 +5,7 @@ example of a released app; start a new one from the
 [app template](https://github.com/hansjlachmann/goeasyerp-app-template). The guide to extension
 apps is `EXTENSIONS.md` in the base repository.
 
-**Needs:** GoEasyERP base application **0.1.229** or later (the release it is tested against).
+**Needs:** GoEasyERP base application **0.1.242** or later (the release it is tested against).
 
 ## What it adds
 
@@ -27,9 +27,9 @@ and `menus/` (additions to the base's), `translations/`, and the Go module (`go.
 
 ## Installing
 
-1. In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER only), with
+1. In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER in all companies), with
    - repository: `https://github.com/hansjlachmann/goeasyerp-test-extension-app`
-   - version: `v1.0.1`
+   - version: `v1.0.2`
    - folder: `extensions`
 
    The app shows as **Pending Install**.

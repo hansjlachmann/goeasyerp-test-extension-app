@@ -1,5 +1,6 @@
 # Builds and tests the app against the GoEasyERP base release it targets, as an installation's
-# build does: the app audit that runs before every installation builds the app, the app's texts
+# build does: the app audit that runs before every installation builds the app, the type check
+# of its code against the app API, the app's texts
 # (every caption in every language), its definitions merged into the base, the table code
 # generated again, the program built, the base's page, menu, caption and installed-app checks,
 # the app's own tests, go vet and gofmt.
@@ -21,7 +22,7 @@ concurrency:
 env:
   # the base release the app is built and tested against (raise it with min_version in
   # extensions/application.yaml when the app needs a newer base)
-  BASE_VERSION: v0.1.229
+  BASE_VERSION: v0.1.242
 
 jobs:
   build:
@@ -76,6 +77,10 @@ jobs:
       - name: Generate the table code
         working-directory: base
         run: go generate ./backend/generated/tables > generate.log 2>&1 || { cat generate.log; exit 1; }
+
+      - name: Type-check the app's code against the app API
+        working-directory: base
+        run: go run ./cmd/app-audit -typecheck ../app/extensions
 
       - name: Build
         working-directory: base

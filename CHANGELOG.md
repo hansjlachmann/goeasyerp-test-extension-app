@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2
+
+Needs GoEasyERP base application 0.1.242 or later, the release it is tested against. What the app
+adds is unchanged.
+
+### CI
+
+- Built and tested against 0.1.242, which checks extension apps more strictly.
+- CI follows the app template again: the app's code is type-checked against the app API, as an
+  installation's build does.
+
 ## 1.0.1
 
 Needs GoEasyERP base application 0.1.229 or later, the release it is tested against. What the app
