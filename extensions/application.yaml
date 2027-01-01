@@ -1,9 +1,9 @@
 application:
   id: c7c1e38d-51b4-453d-97ad-32fd54456d4b
   name: Test Extension App
-  publisher: hansjlachmann
+  publisher: ERP Development AS
   contact: https://github.com/hansjlachmann/goeasyerp-test-extension-app
-  version: 1.0.2
+  version: 1.0.3
   prefix: tea
   number_series:
     objects: [{from: 50100, to: 50199}]

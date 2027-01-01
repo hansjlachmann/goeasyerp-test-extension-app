@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+
+Needs GoEasyERP base application 0.1.242 or later, the release it is tested against. What the app
+adds is unchanged.
+
+- The app now has a licence: MIT.
+- The publisher is ERP Development AS.
+
 ## 1.0.2
 
 Needs GoEasyERP base application 0.1.242 or later, the release it is tested against. What the app

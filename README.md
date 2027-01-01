@@ -29,7 +29,7 @@ and `menus/` (additions to the base's), `translations/`, and the Go module (`go.
 
 1. In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER in all companies), with
    - repository: `https://github.com/hansjlachmann/goeasyerp-test-extension-app`
-   - version: `v1.0.2`
+   - version: `v1.0.3`
    - folder: `extensions`
 
    The app shows as **Pending Install**.
@@ -61,3 +61,7 @@ repository with this app's `extensions/` folder.
 
 Releases are tags `vX.Y.Z` matching `version` in `extensions/application.yaml`; see
 `CHANGELOG.md`. Commits follow Conventional Commits.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
